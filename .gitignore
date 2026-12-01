@@ -1,0 +1,8 @@
+runs/
+*.vtu
+*.vtk
+*.dat
+*.su2
+.venv/
+__pycache__/
+*.msh
