@@ -6,3 +6,4 @@ runs/
 .venv/
 __pycache__/
 *.msh
+.DS_Store
