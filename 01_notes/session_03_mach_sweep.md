@@ -23,22 +23,20 @@ bash pipeline.sh mach-sweep
 ```
 Default: M = 0.3, 0.8, 1.05, 2.0 at AoA = 0 on the medium mesh, eight cases at the same time. Change the list with `MACHS="0.3 0.8 0.95 1.05 1.5 2.0" bash pipeline.sh mach-sweep`.
 - **Where in code:** `step_mach_sweep` in `pipeline.sh`, then `sweep.py`.
-- **Transonic cases (M = 0.95 to 1.05)** converge slowly. If a case ends with verdict `no`, restart it from a converged neighbour: `python3 sweep.py ... --mach 1.05 --chain --iter 3000` runs cases one after another, each starting from the previous solution.
+- **Transonic cases (M = 0.95 to 1.05)** converge slowly. If a case ends with verdict `no`, restart it from a converged neighbour: `python3 05_cases/sweep.py ... --mach 1.05 --chain --iter 3000` runs cases one after another, each starting from the previous solution.
 
 ### 3. Check every run (15 min)
 ```
-cd 05_cases
-python3 check_run.py runs/*_medium --plot
+python3 05_cases/check_run.py 07_results/runs/*_medium --plot
 ```
 - **Why:** a run only counts when the residual has fallen and CD has flattened. Near M = 1 CD may oscillate steadily; report its mean and spread, not one iteration.
 - **Where in code:** `convergence()` in `cfdtools.py` (verdicts: `converged`, `partly`, `no`; the thresholds are written in its docstring).
 
 ### 4. Plot CD versus Mach
 ```
-cd ../06_results
-python3 postprocess.py
+python3 06_analysis/postprocess.py
 ```
-Writes `cd_vs_mach.png`. Include the mean over the last window, which `sweep.py` already stores as `CD_mean`.
+Writes `07_results/figures/cd_vs_mach.png`. Include the mean over the last window, which `sweep.py` already stores as `CD_mean`.
 
 ### 5. Add the missing friction
 ```
@@ -51,10 +49,9 @@ This prints Euler CD, a flat-plate skin-friction estimate and their sum.
 
 ### 6. Look at three cases (30 min)
 ```
-cd 06_results
-python3 visualize.py ../05_cases/runs/M0.8_a0_medium
-python3 visualize.py ../05_cases/runs/M1.05_a0_medium
-python3 visualize.py ../05_cases/runs/M2_a0_medium
+python3 06_analysis/visualize.py 07_results/runs/M0.8_a0_medium
+python3 06_analysis/visualize.py 07_results/runs/M1.05_a0_medium
+python3 06_analysis/visualize.py 07_results/runs/M2_a0_medium
 ```
 Compare the Mach slices. At M = 0.8 look for a small supersonic patch near the nose-body shoulder; at 2.0 look for the nose shock.
 - **Predict first:** which of the three will show the largest maximum local Mach number relative to the freestream?
@@ -63,9 +60,9 @@ Compare the Mach slices. At M = 0.8 look for a small supersonic patch near the n
 Coarse mesh, SU2 v8.4.0, 400 iterations (not converged, so treat as indicative only): M = 0.8 gave CD about 0.05 and M = 2.0 gave CD about 0.10 with the Roe scheme. Both runs were labelled `no` by the convergence check (residual fell about 2 orders). Plan more iterations.
 
 ## Before you leave
-- [ ] `cd_vs_mach.png` saved; verdict of every case written in the logbook
-- [ ] `run_matrix.xlsx` statuses updated
-- [ ] `git add -A && git commit -m "session 3" && git push`; back up `results_medium.csv` and the PNGs
+- [ ] `07_results/figures/cd_vs_mach.png` saved; verdict of every case written in the logbook
+- [ ] `01_notes/run_matrix.xlsx` statuses updated
+- [ ] `git add -A && git commit -m "session 3" && git push`; back up `07_results/tables/` and `07_results/figures/`
 
 ## If something goes wrong
 | Symptom | Try |

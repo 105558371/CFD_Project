@@ -2,13 +2,12 @@
 """
 Post-process SU2 sweep results.
 
-Reads  results.csv      (from sweep.py: mach, aoa, CD, CL, CMy, ...)
-Writes cd_vs_mach.png, cl_cm_vs_aoa.png, stability.csv
-Optional mesh study:  python postprocess.py --mesh-study mesh_study.csv
-    mesh_study.csv columns: level,cells,CD    (coarse, medium, fine)
+Reads  07_results/tables/results_medium.csv   (from sweep.py: mach, aoa, CD, CL, CMy, ...)
+Writes 07_results/figures/cd_vs_mach.png, 07_results/figures/cl_cm_vs_aoa.png, 07_results/tables/stability.csv
+The mesh study is run by collect_mesh_study.py (columns of its table: level,cells,CD).
 
 Usage:
-    python3 postprocess.py --cg 0.72 --lref 0.1
+    python3 06_analysis/postprocess.py --cg 0.72 --lref 0.1
 """
 import argparse
 import math
@@ -17,10 +16,38 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[1]
+TABLES = ROOT / "07_results" / "tables"
+FIGS = ROOT / "07_results" / "figures"
+TABLES.mkdir(parents=True, exist_ok=True)
+FIGS.mkdir(parents=True, exist_ok=True)
 
-def plots_and_stability(path, xcg, lref):
+
+def fit_slopes(g, xcg, lref, aoa_max=6.0):
+    """Lift and moment slopes from a straight-line fit through all angles 0 <= alpha <= aoa_max.
+    g: rows of one Mach number (and one fin sweep) with columns aoa, CL, CMy.
+    The fit has a free intercept, so a small non-zero CL or CMy at AoA = 0 (mesh noise)
+    does not bias the slope. With only two angles this equals the old two-point slope.
+    Returns None if fewer than two angles are available."""
+    g = g[(g.aoa >= 0) & (g.aoa <= aoa_max)].sort_values("aoa")
+    if g.aoa.nunique() < 2:
+        return None
+    alpha = np.radians(g.aoa.to_numpy(float))
+    cl_a, cl_0 = np.polyfit(alpha, g.CL.to_numpy(float), 1)
+    cm_a, _ = np.polyfit(alpha, g.CMy.to_numpy(float), 1)
+    resid = g.CL.to_numpy(float) - (cl_a * alpha + cl_0)
+    span = float(g.CL.max() - g.CL.min()) or 1.0
+    # small-angle approximation CN ~ CL; sign: nose-up moment positive, stable means cm_a < 0
+    xcp = xcg - cm_a / cl_a * lref if cl_a != 0 else float("nan")
+    return dict(CLalpha_per_rad=cl_a, Cmalpha_per_rad=cm_a, x_cp=xcp,
+                static_margin_cal=(xcp - xcg) / lref, n_angles=int(g.aoa.nunique()),
+                aoa_max_used=float(g.aoa.max()), cl_nonlinearity=float(np.abs(resid).max() / span))
+
+
+def plots_and_stability(path, xcg, lref, aoa_max=6.0):
     df = pd.read_csv(path)
     # use the window-averaged values written by sweep.py when they exist
     for name in ("CD", "CL", "CMy"):
@@ -42,7 +69,7 @@ def plots_and_stability(path, xcg, lref):
         plt.title("Drag coefficient vs Mach (AoA = 0)")
         plt.grid(alpha=0.3)
         plt.tight_layout()
-        plt.savefig("cd_vs_mach.png", dpi=200)
+        plt.savefig(FIGS / "cd_vs_mach.png", dpi=200)
         plt.close()
 
     # CL and CMy vs AoA, one line per Mach
@@ -56,30 +83,20 @@ def plots_and_stability(path, xcg, lref):
     for a in ax:
         a.grid(alpha=0.3); a.legend()
     plt.tight_layout()
-    plt.savefig("cl_cm_vs_aoa.png", dpi=200)
+    plt.savefig(FIGS / "cl_cm_vs_aoa.png", dpi=200)
     plt.close()
 
-    # Stability from the smallest nonzero AoA at each Mach.
+    # Stability: straight-line fit of CL(alpha) and CMy(alpha) through all angles up to aoa_max.
     # Sign convention: SU2 body-axis CMy is nose-up positive. For a statically stable
-    # rocket dCm/dalpha < 0 and x_CP is aft of x_CG. CHECK this against OpenRocket
-    # on your first stable case; if x_CP comes out forward of CG, flip the sign.
+    # rocket dCm/dalpha < 0 and x_CP is aft of x_CG (checked against Barrowman in testing).
     rows = []
     for m, g in df.groupby("mach"):
-        base = g[g.aoa == 0]
-        pos = g[g.aoa > 0].sort_values("aoa")
-        if base.empty or pos.empty:
-            continue
-        a = pos.iloc[0]
-        da = math.radians(a.aoa)
-        cl_a = (a.CL - base.iloc[0].CL) / da
-        cm_a = (a.CMy - base.iloc[0].CMy) / da
-        cn_a = cl_a            # small-angle approximation (CN ~ CL)
-        xcp = xcg - cm_a / cn_a * lref if cn_a != 0 else float("nan")
-        rows.append(dict(mach=m, aoa_used=a.aoa, CLalpha_per_rad=cl_a, Cmalpha_per_rad=cm_a,
-                         x_cp=xcp, static_margin_cal=(xcp - xcg) / lref))
+        fit = fit_slopes(g, xcg, lref, aoa_max)
+        if fit:
+            rows.append(dict(mach=m, **fit))
     out = pd.DataFrame(rows)
-    out.to_csv("stability.csv", index=False)
-    print(out.to_string(index=False) if not out.empty else "No AoA > 0 cases yet for stability.")
+    out.to_csv(TABLES / "stability.csv", index=False)
+    print(out.to_string(index=False) if not out.empty else "Need at least two angles of attack per Mach number for stability.")
 
 
 def mesh_study(path):
@@ -107,17 +124,16 @@ def mesh_study(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default=None,
-                    help="results CSV from sweep.py (default: ../05_cases/results_medium.csv, then results.csv)")
+                    help="results CSV from sweep.py (default: 07_results/tables/results_medium.csv, then results.csv)")
     ap.add_argument("--cg", type=float, default=0.72)
     ap.add_argument("--lref", type=float, default=0.1)
+    ap.add_argument("--aoa-max", type=float, default=6.0, help="largest angle (deg) used for the slope fit")
     ap.add_argument("--mesh-study", default=None)
     args = ap.parse_args()
-    here = Path(__file__).resolve().parent
-    cases = here.parent / "05_cases"
-    candidates = [Path(args.results)] if args.results else [cases / "results_medium.csv", cases / "results.csv"]
+    candidates = [Path(args.results)] if args.results else [TABLES / "results_medium.csv", TABLES / "results.csv"]
     found = [c for c in candidates if c.exists()]
     if found:
-        plots_and_stability(found[0], args.cg, args.lref)
+        plots_and_stability(found[0], args.cg, args.lref, args.aoa_max)
     else:
         print("No results file found yet; run sweep.py first.")
     if args.mesh_study:

@@ -10,11 +10,12 @@ Hand calculations for the sounding-rocket CFD project (no SU2 needed).
 Usage:
     python handcalc.py                       # defaults
     python handcalc.py --cg 0.72 --sweep 40  # other CG / fin sweep
-Outputs a console report and handcalc_freestream.csv in the current folder.
+Outputs a console report and 07_results/tables/handcalc_freestream.csv.
 """
 import argparse
 import csv
 import math
+from pathlib import Path
 
 GAMMA = 1.4
 R_AIR = 287.058
@@ -114,7 +115,9 @@ def main():
     print("\nNote: a 4-fin X-configuration and the von Karman nose are approximated; "
           "compare with OpenRocket and report the difference.")
 
-    with open("handcalc_freestream.csv", "w", newline="") as f:
+    tables = Path(__file__).resolve().parents[1] / "07_results" / "tables"
+    tables.mkdir(parents=True, exist_ok=True)
+    with open(tables / "handcalc_freestream.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["mach", "a_ms", "V_ms", "rho", "q_Pa", "Re_L", "Re_D", "p0_over_p", "q_Aref_N"])
         w.writerows(rows)

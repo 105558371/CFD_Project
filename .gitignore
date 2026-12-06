@@ -1,9 +1,12 @@
-runs/
+# generated and large: keep out of git (back these up separately)
+07_results/runs/
+07_results/meshes/
 *.vtu
 *.vtk
 *.dat
 *.su2
+*.msh
+*.step
 .venv/
 __pycache__/
-*.msh
-.DS_Store
+# 07_results/tables and 07_results/figures ARE tracked (small)

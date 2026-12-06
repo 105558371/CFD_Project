@@ -2,10 +2,12 @@
 """
 Check one SU2 run (or many) for convergence, and optionally plot the history.
 
-Usage (from 05_cases/):
-    python3 check_run.py runs/M0.8_a0_sw30_coarse           # a run folder
-    python3 check_run.py runs/*                               # all runs
-    python3 check_run.py runs/M0.8_a0_sw30_coarse --plot     # also writes history.png
+Usage (from the repo root):
+    python3 05_cases/check_run.py 07_results/runs/M0.8_a0_coarse          # a run folder
+    python3 05_cases/check_run.py 07_results/runs/*_medium                # several runs
+    python3 05_cases/check_run.py                                      # every run in 07_results/runs
+    python3 05_cases/check_run.py 07_results/runs/M0.8_a0_coarse --plot   # also saves the history plot
+Plots go to 07_results/figures/<run name>/history.png.
 
 What it prints: iterations, how many orders of magnitude the density residual
 fell, mean / spread of CD, CL, CMy over the last window, and a verdict.
@@ -16,15 +18,22 @@ from pathlib import Path
 
 from cfdtools import convergence, read_history
 
+ROOT = Path(__file__).resolve().parents[1]
+RUNS = ROOT / "07_results" / "runs"
+FIGS = ROOT / "07_results" / "figures"
+
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("runs", nargs="+", help="run folders (or history.csv files)")
-    ap.add_argument("--plot", action="store_true", help="save history.png in each run folder")
+    ap.add_argument("runs", nargs="*", help="run folders or history.csv files (default: every folder in 07_results/runs)")
+    ap.add_argument("--plot", action="store_true", help="save history.png to 07_results/figures/<run name>/")
     ap.add_argument("--window", type=int, default=None, help="iterations used for the averages")
     args = ap.parse_args()
 
-    for r in args.runs:
+    runs = args.runs or sorted(str(d) for d in RUNS.glob("*") if d.is_dir())
+    if not runs:
+        print("no runs found in 07_results/runs")
+    for r in runs:
         p = Path(r)
         hist_path = p if p.suffix == ".csv" else p / "history.csv"
         if not hist_path.exists():
@@ -58,7 +67,9 @@ def main():
             for a in ax:
                 a.set_xlabel("iteration"); a.grid(alpha=0.3)
             plt.tight_layout()
-            out = (hist_path.parent / "history.png")
+            run_name = hist_path.parent.name
+            (FIGS / run_name).mkdir(parents=True, exist_ok=True)
+            out = FIGS / run_name / "history.png"
             plt.savefig(out, dpi=150); plt.close()
             print(f"   wrote {out}")
 

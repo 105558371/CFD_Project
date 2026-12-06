@@ -13,7 +13,7 @@ How to read a Mach contour, a pressure coefficient plot and a shock; how the plo
 ```
 bash pipeline.sh visualize
 ```
-Writes `mach_slice.png`, `cp_slice.png`, `cp_vs_x.png` in each run folder and prints the maximum Cp and the maximum Mach number.
+Writes `mach_slice.png`, `cp_slice.png`, `cp_vs_x.png` to `07_results/figures/<run name>/` for each run and prints the maximum Cp and the maximum Mach number.
 - **Why:** pictures show where the forces come from. The numbers alone give you CD; the pictures tell you why it is what it is.
 - **Where in code:** `visualize.py` (matplotlib only; it computes pressure, Mach and Cp from the conserved variables in `restart_flow.csv`).
 
@@ -29,14 +29,14 @@ For each regime, write two or three sentences:
 Write down which feature explains each part of your CD versus Mach curve (for example the drag rise at M = 1.05 and the shock location).
 
 ### 4. Optional: 3D views in ParaView
-Open `flow.vtu` and `surface_flow.vtu` from a run folder; colour the surface by Pressure_Coefficient and slice the volume at y = 0 coloured by Mach. Use these for report figures if you want 3D images. Running `paraview` from Terminal opens it.
+Open `flow.vtu` and `surface_flow.vtu` from `07_results/runs/<run name>/`; colour the surface by Pressure_Coefficient and slice the volume at y = 0 coloured by Mach. Use these for report figures if you want 3D images. Running `paraview` from Terminal opens it.
 
 ### 5. Figure list for the report
-Save a clean copy of each, with consistent names, in `07_report/figures/`:
+Save a clean copy of each, with consistent names, in `08_report/figures/`:
 CD vs Mach; CL and Cm vs AoA; mesh study; static margin vs Mach; Mach slices at the three regimes; Cp along the body.
 
 ## Before you leave
-- [ ] Figures copied to `07_report/figures/`
+- [ ] Figures copied to `08_report/figures/`
 - [ ] A paragraph of flow-physics notes per regime in the logbook
 - [ ] `git add -A && git commit -m "session 5" && git push`
 

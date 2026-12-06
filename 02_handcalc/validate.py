@@ -2,14 +2,14 @@
 """
 Validation helpers: compare CFD with independent estimates.
 
-1. Stability: CFD centre of pressure (from 06_results/stability.csv) vs the Barrowman
+1. Stability: CFD centre of pressure (from 07_results/tables/stability.csv) vs the Barrowman
    estimate in handcalc.py and, optionally, the value OpenRocket reports.
 2. Viscous drag: the CD difference between a RANS and an Euler run at the same Mach
    should be close to a flat-plate skin-friction estimate (rough, order-of-magnitude check).
 
-Usage (from 02_handcalc/):
-    python3 validate.py --cg 0.72 --sweep 30 --openrocket-margin 2.1
-    python3 validate.py --euler ../05_cases/results_medium.csv --rans ../05_cases/results_rans.csv
+Usage (from the repo root; without --euler it uses 07_results/tables/results_medium.csv when it exists):
+    python3 02_handcalc/validate.py --cg 0.72 --sweep 30 --openrocket-margin 2.1
+    python3 02_handcalc/validate.py --euler 07_results/tables/results_medium.csv --rans 07_results/tables/results_rans.csv
 Either part is skipped when its input files are missing.
 """
 import argparse
@@ -20,7 +20,7 @@ import pandas as pd
 
 import handcalc as hc
 
-RESULTS = Path(__file__).resolve().parents[1] / "06_results"
+RESULTS = Path(__file__).resolve().parents[1] / "07_results" / "tables"
 
 
 def wetted_area(sweep_deg):
@@ -49,7 +49,7 @@ def cf_turbulent(re, mach):
 def part_stability(args):
     f = RESULTS / "stability.csv"
     if not f.exists():
-        print("(stability.csv not found: run 06_results/postprocess.py after the AoA runs)\n")
+        print("(stability.csv not found: run 06_analysis/postprocess.py after the AoA runs)\n")
         return
     cfd = pd.read_csv(f)
     bar = hc.barrowman(args.sweep, args.cg)
@@ -110,6 +110,8 @@ def main():
     ap.add_argument("--euler", default=None)
     ap.add_argument("--rans", default=None)
     args = ap.parse_args()
+    if not args.euler and (RESULTS / "results_medium.csv").exists():
+        args.euler = str(RESULTS / "results_medium.csv")
     part_stability(args)
     part_drag(args)
 

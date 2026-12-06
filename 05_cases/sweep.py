@@ -2,30 +2,42 @@
 """
 Mach / AoA sweep driver for SU2 (works for Euler and RANS configs).
 
-Run from 05_cases/ (meshes live in ../04_mesh/):
-    python3 sweep.py --mesh ../04_mesh/rocket_medium_sw30.su2 --tag medium \
+Run from anywhere (paths below are from the repo root):
+    python3 05_cases/sweep.py --mesh 07_results/meshes/rocket_medium_sw30.su2 --tag medium \\
         --mach 0.3 0.8 1.05 2.0 --aoa 0 4 --jobs 8
-    python3 sweep.py ... --dry-run          # only write the configs
-    python3 sweep.py ... --iter 300         # override ITER (quick tests)
-    python3 sweep.py ... --chain            # restart each case from the previous one
+    python3 05_cases/sweep.py ... --dry-run      # only write the configs
+    python3 05_cases/sweep.py ... --iter 300     # override ITER (quick tests)
+    python3 05_cases/sweep.py ... --chain        # restart each case from the previous one
 
-Each case runs in runs/M<mach>_a<aoa>_<tag>/ and one row per case is appended to
-results_<tag>.csv (or results.csv without --tag). Cases already in that file are
-skipped, so you can stop and restart safely.
+Where things go:
+    07_results/runs/M<mach>_a<aoa>_<tag>/   one folder per case (config, log, history, flow files)
+    07_results/tables/results_<tag>.csv     one row per case (results.csv without --tag)
+Cases already in that table are skipped, so you can stop and restart safely.
 
 Your SU2 build is single-core, so --jobs N runs N cases at the same time.
 """
 import argparse
 import csv
+import os
 import re
 import shutil
 import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+
+try:
+    import fcntl          # file locking (macOS / Linux)
+except ImportError:       # Windows: no locking, run one sweep.py process per table
+    fcntl = None
 from pathlib import Path
 
 from cfdtools import convergence, read_history
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+RUNS = ROOT / "07_results" / "runs"
+TABLES = ROOT / "07_results" / "tables"
 
 COLUMNS = ["mach", "aoa", "CD", "CL", "CMy", "CD_mean", "CL_mean", "CMy_mean",
            "res_drop", "cd_rel_spread", "verdict", "iters", "runtime_s"]
@@ -49,6 +61,19 @@ def case_name(mach, aoa):
     return f"M{mach:g}_a{aoa:g}"
 
 
+def append_row(results, row):
+    """Append one row to the results table. Safe when several sweep.py processes
+    (for example the 48-case matrix) write to the same file at the same time."""
+    with open(results, "a", newline="") as f:
+        if fcntl:
+            fcntl.flock(f, fcntl.LOCK_EX)          # released when the file is closed
+        w = csv.DictWriter(f, fieldnames=COLUMNS)
+        if os.fstat(f.fileno()).st_size == 0:
+            w.writeheader()
+        w.writerow(row)
+        f.flush()
+
+
 def done_cases(results):
     if not results.exists():
         return set()
@@ -60,8 +85,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mach", type=float, nargs="+", required=True)
     ap.add_argument("--aoa", type=float, nargs="+", default=[0.0])
-    ap.add_argument("--mesh", default="rocket.su2", help="mesh file (copied into each run as rocket.su2)")
-    ap.add_argument("--cfg", default="rocket_euler.cfg", help="base config file")
+    ap.add_argument("--mesh", required=True, help="mesh file, e.g. 07_results/meshes/rocket_medium_sw30.su2 (copied into each run as rocket.su2)")
+    ap.add_argument("--cfg", default=str(HERE / "rocket_euler.cfg"), help="base config file")
     ap.add_argument("--tag", default="", help="suffix for run folders and results file, e.g. medium")
     ap.add_argument("--iter", type=int, default=None, help="override ITER in the config")
     ap.add_argument("--jobs", type=int, default=1, help="cases to run at the same time (one core each)")
@@ -73,7 +98,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    results = Path(f"results_{args.tag}.csv" if args.tag else "results.csv")
+    TABLES.mkdir(parents=True, exist_ok=True)
+    results = TABLES / (f"results_{args.tag}.csv" if args.tag else "results.csv")
     base = Path(args.cfg).read_text()
     if args.iter:
         base = set_option(base, "ITER", args.iter)
@@ -89,7 +115,7 @@ def main():
     finished = done_cases(results)
 
     def prepare(mach, aoa):
-        d = Path("runs") / (case_name(mach, aoa) + (f"_{args.tag}" if args.tag else ""))
+        d = RUNS / (case_name(mach, aoa) + (f"_{args.tag}" if args.tag else ""))
         d.mkdir(parents=True, exist_ok=True)
         shutil.copy(mesh, d / "rocket.su2")
         cfg = set_option(base, "MACH_NUMBER", mach)
@@ -122,12 +148,7 @@ def main():
                    "cd_rel_spread": rep.get("cd_rel_spread"), "verdict": rep["verdict"],
                    "iters": rep["iters"], "runtime_s": round(runtime, 1)}
             with lock:
-                new = not results.exists()
-                with open(results, "a", newline="") as f:
-                    w = csv.DictWriter(f, fieldnames=COLUMNS)
-                    if new:
-                        w.writeheader()
-                    w.writerow(row)
+                append_row(results, row)
             print(f"  {case_name(mach, aoa)}: {rep['verdict']}  CD={rep.get('CD_mean')}  "
                   f"CL={rep.get('CL_mean')}  CMy={rep.get('CMy_mean')}  ({runtime / 60:.1f} min)", flush=True)
         except Exception as e:

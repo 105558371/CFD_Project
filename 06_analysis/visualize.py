@@ -3,17 +3,17 @@
 Make the flow-field pictures from a finished SU2 run, with Python only (no ParaView needed).
 
 Reads (from the run folder): config.cfg, restart_flow.csv (all nodes), surface_flow.csv (rocket surface).
-Writes into the same folder:
+Writes into 07_results/figures/<run name>/ :
     mach_slice.png   Mach number on the symmetry plane (y = 0), zoomed on the rocket
     cp_slice.png     pressure coefficient on the same plane
     cp_vs_x.png      Cp along the top and bottom lines of the body
-and prints the nose stagnation Cp, the maximum Mach number, and a shock hint.
+and prints the maximum Cp, the maximum Mach number, and a shock hint.
 
-Usage (from 06_results/):
-    python3 visualize.py ../05_cases/runs/M0.8_a0_sw30_coarse
-    python3 visualize.py <run folder> --xlim -0.3 2.0 --zlim -0.5 0.5
+Usage (from the repo root):
+    python3 06_analysis/visualize.py 07_results/runs/M0.8_a0_coarse
+    python3 06_analysis/visualize.py <run folder> --xlim -0.3 2.0 --zlim -0.5 0.5
 The pictures are for checking and for the report; ParaView gives nicer 3D views
-(open flow.vtu and surface_flow.vtu from the same folder).
+(open flow.vtu and surface_flow.vtu from the run folder).
 """
 import argparse
 import math
@@ -27,6 +27,8 @@ import matplotlib.tri as mtri
 import numpy as np
 
 GAMMA = 1.4
+ROOT = Path(__file__).resolve().parents[1]
+FIGS = ROOT / "07_results" / "figures"
 D, L, L_NOSE = 0.10, 1.20, 0.30
 
 
@@ -91,6 +93,8 @@ def main():
     ap.add_argument("--zlim", type=float, nargs=2, default=[-0.5, 0.5])
     args = ap.parse_args()
     run = Path(args.run)
+    out_dir = FIGS / run.name
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     cfg = read_cfg(run / "config.cfg")
     mach = float(cfg["MACH_NUMBER"]); aoa = float(cfg.get("AOA", 0))
@@ -110,11 +114,11 @@ def main():
     print(f"  {on_plane.sum()} nodes on the y = 0 plane; max Mach in the domain = {fv['mach'].max():.3f}")
 
     mach_levels = np.linspace(0, max(1.2, math.ceil(fv["mach"].max() * 10) / 10), 25)
-    plane_plot(x, z, fv["mach"][on_plane], "Mach number", "Mach", run / "mach_slice.png",
+    plane_plot(x, z, fv["mach"][on_plane], "Mach number", "Mach", out_dir / "mach_slice.png",
                args.xlim, args.zlim, mach_levels)
     cp_lim = (-1.0, 1.2)
     plane_plot(x, z, np.clip(fv["cp"][on_plane], *cp_lim), "Pressure coefficient", "Cp",
-               run / "cp_slice.png", args.xlim, args.zlim, np.linspace(*cp_lim, 25))
+               out_dir / "cp_slice.png", args.xlim, args.zlim, np.linspace(*cp_lim, 25))
 
     surf = load_csv(run / "surface_flow.csv")
     sv = flow_vars(surf, p_inf, q_inf)
@@ -126,7 +130,7 @@ def main():
         ax.plot(surf["x"][sel][o], sv["cp"][sel][o], ".-", ms=3, label=lab)
     ax.invert_yaxis(); ax.grid(alpha=0.3); ax.legend()
     ax.set_xlabel("x (m)"); ax.set_ylabel("Cp"); ax.set_title("Surface pressure coefficient (pitch plane)")
-    fig.tight_layout(); fig.savefig(run / "cp_vs_x.png", dpi=180); plt.close(fig)
+    fig.tight_layout(); fig.savefig(out_dir / "cp_vs_x.png", dpi=180); plt.close(fig)
 
     nose = np.argmin(surf["x"] + 1e3 * (~line))
     f = 1 + 0.5 * (GAMMA - 1) * mach**2
@@ -144,7 +148,7 @@ def main():
         print(f"  max Mach on the rocket surface = {mmax:.3f}: below 1, so no shock; an Euler run then gives CD close to zero")
     else:
         print(f"  max Mach on the rocket surface = {mmax:.3f}: supersonic flow on the body, look for a shock in mach_slice.png")
-    print(f"  wrote mach_slice.png, cp_slice.png, cp_vs_x.png in {run}")
+    print(f"  wrote mach_slice.png, cp_slice.png, cp_vs_x.png in {out_dir}")
 
 
 if __name__ == "__main__":

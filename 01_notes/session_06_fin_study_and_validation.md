@@ -16,18 +16,17 @@ Will more sweep reduce drag at M = 2.0? Will it make the static margin larger or
 ```
 bash pipeline.sh fin-study
 ```
-Builds the 20 and 40 degree meshes, runs M = 0.8 and 2.0 at AoA = 0 and 4 for each (the 30 degree baseline comes from `results_medium.csv`), then calls `fin_study.py`.
+Builds the 20 and 40 degree meshes, runs M = 0.8 and 2.0 at AoA = 0 and 4 for each (the 30 degree baseline comes from `07_results/tables/results_medium.csv`), then calls `fin_study.py`.
 - **Why:** changing one parameter and keeping everything else fixed isolates its effect. The fin root chord, tip chord and span stay the same; only the tip moves aft.
 - **Where in code:** `--sweep` in `make_mesh.py`; `fin_study.py`.
 - **Note on 50 degrees:** with a fixed tip chord the tip trailing edge extends behind the base; the mesh script warns you. Add it only if you accept that geometry.
 
 ### 3. Read the study
-`fin_study.py` prints a table and writes `fin_cd_vs_sweep.png`, `fin_margin_vs_sweep.png`, `fin_study.csv`. Write one paragraph on the effect on CD, CLalpha, x_CP and the margin, and whether the differences are larger than your noise floor from Session 2.
+`fin_study.py` prints a table and writes `07_results/figures/fin_cd_vs_sweep.png`, `07_results/figures/fin_margin_vs_sweep.png` and `07_results/tables/fin_study.csv`. Write one paragraph on the effect on CD, CLalpha, x_CP and the margin, and whether the differences are larger than your noise floor from Session 2.
 
 ### 4. Validation
 ```
-cd 02_handcalc
-python3 validate.py --cg 0.72 --sweep 30 --openrocket-margin <value> --euler ../05_cases/results_medium.csv
+python3 02_handcalc/validate.py --cg 0.72 --sweep 30 --openrocket-margin <value>
 ```
 Collect in the report: CFD against Barrowman and OpenRocket (CP and margin), and the Euler-plus-friction drag estimate against any published or handbook drag data you can cite. State the limits of each method.
 - **Where in code:** `validate.py`.

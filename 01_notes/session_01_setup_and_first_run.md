@@ -45,18 +45,17 @@ python3 03_geometry/make_mesh.py --level coarse --msh         # mesh (.su2 for S
 Expected: `surfaces: rocket=17 symmetry=2 farfield=3`, about 137,000 tetrahedra.
 - **Why:** SU2 solves the equations cell by cell. Smaller cells resolve noses, fins and shocks better but cost more: halving the element size gives about 8 times the cells in 3D.
 - **Where in code:** `LEVELS` and the size fields in `make_mesh.py`; the marker names `rocket`, `symmetry`, `farfield` must match `rocket_euler.cfg`.
-- Look at it: `gmsh 04_mesh/rocket_coarse_sw30.msh` (Gmsh cannot open `.su2` files).
+- Look at it: `gmsh 07_results/meshes/rocket_coarse_sw30.msh` (Gmsh cannot open `.su2` files).
 - **Predict first:** the three levels use element sizes 12, 8 and 5 mm. How many times more cells does medium have than coarse? (Compare with (12/8)^3 = 3.4.)
 
 ### 5. First SU2 run (about 10 to 60 min depending on the machine)
 ```
 bash pipeline.sh smoke
 ```
-This builds the coarse mesh if needed, runs M = 0.8, AoA = 0, then prints a convergence verdict and writes `history.png`. To do it by hand:
+This builds the coarse mesh if needed, runs M = 0.8, AoA = 0, then prints a convergence verdict and saves `history.png` in `07_results/figures/M0.8_a0_coarse/`. To do it by hand:
 ```
-cd 05_cases
-python3 sweep.py --mesh ../04_mesh/rocket_coarse_sw30.su2 --tag coarse --mach 0.8 --aoa 0 --iter 500
-python3 check_run.py runs/M0.8_a0_coarse* --plot
+python3 05_cases/sweep.py --mesh 07_results/meshes/rocket_coarse_sw30.su2 --tag coarse --mach 0.8 --aoa 0 --iter 500
+python3 05_cases/check_run.py 07_results/runs/M0.8_a0_coarse --plot
 ```
 - **Why, config block by block** (`05_cases/rocket_euler.cfg`):
   - `SOLVER= EULER`: no friction, no boundary layer.
@@ -70,13 +69,12 @@ python3 check_run.py runs/M0.8_a0_coarse* --plot
 
 ### 6. Look at the flow (15 min)
 ```
-cd 06_results
-python3 visualize.py ../05_cases/runs/M0.8_a0_coarse
+python3 06_analysis/visualize.py 07_results/runs/M0.8_a0_coarse
 ```
-It writes `mach_slice.png`, `cp_slice.png`, `cp_vs_x.png` in the run folder and prints the nose Cp and the maximum Mach number.
+It writes `mach_slice.png`, `cp_slice.png`, `cp_vs_x.png` to `07_results/figures/M0.8_a0_coarse/` and prints the nose Cp and the maximum Mach number.
 - **Why:** Cp = (p - p_inf) / q_inf. At a stagnation point the flow stops, so Cp approaches about 1.17 at M = 0.8. On the coarse mesh the single nose-tip node is under-resolved (I saw about 0.3 there), but the fin leading edge, where the flow also stops, reached a Cp of about 1.13: compare the printed maximum Cp with 1.17 and see how it changes on finer meshes. Local Mach number peaks where the flow speeds up over the nose-body shoulder; if it exceeds 1 a small shock can form (the start of transonic drag rise).
 - **Where in code:** `flow_vars()` and `main()` in `visualize.py`.
-- Optional: open `flow.vtu` and `surface_flow.vtu` from the run folder in ParaView for 3D views.
+- Optional: open `flow.vtu` and `surface_flow.vtu` from `07_results/runs/M0.8_a0_coarse/` in ParaView for 3D views.
 
 ## What I saw when I tested these files (read before you run)
 Tested with SU2 v8.4.0 on Linux, the coarse mesh, one core. Your Mac will differ in speed and probably in the last digits.
@@ -89,7 +87,7 @@ Tested with SU2 v8.4.0 on Linux, the coarse mesh, one core. Your Mac will differ
 ## Before you leave
 - [ ] Logbook entry written, with your predictions and what actually happened
 - [ ] `git add -A && git commit -m "session 1" && git push`
-- [ ] Copy `05_cases/results*.csv` and any figures to cloud storage or USB (meshes and `runs/` are git-ignored)
+- [ ] Copy `07_results/` (at least `07_results/tables/`, `07_results/figures/` and the meshes) to cloud storage or USB; `07_results/meshes/` and `07_results/runs/` are git-ignored
 
 ## If something goes wrong
 | Symptom | Try |

@@ -27,24 +27,21 @@ Runs AoA = 0 and 4 degrees for every Mach in `MACHS` (finished cases are skipped
 
 ### 3. Check convergence
 ```
-cd 05_cases
-python3 check_run.py runs/*_medium
+python3 05_cases/check_run.py 07_results/runs/*_medium
 ```
 
 ### 4. Compute the slopes and the stability numbers
 ```
-cd ../06_results
-python3 postprocess.py --cg 0.72 --lref 0.1
+python3 06_analysis/postprocess.py --cg 0.72 --lref 0.1
 ```
-Writes `cl_cm_vs_aoa.png` and `stability.csv` (CLalpha, Cmalpha, x_CP, static margin per Mach).
-- **Why:** x_CP = x_CG - (Cmalpha / CNalpha) x L_ref, with CNalpha approximated by CLalpha at small angles. The slopes use the difference between the AoA = 4 and AoA = 0 runs, which cancels most of the symmetry error seen in Session 2.
+Writes `07_results/figures/cl_cm_vs_aoa.png` and `07_results/tables/stability.csv` (CLalpha, Cmalpha, x_CP, static margin per Mach).
+- **Why:** x_CP = x_CG - (Cmalpha / CNalpha) x L_ref, with CNalpha approximated by CLalpha at small angles. The slopes are a straight-line fit through every angle from 0 up to `--aoa-max` (default 6 degrees); the fit has a free intercept, so the small non-zero CL and CMy at AoA = 0 from Session 2 do not bias them. With only AoA = 0 and 4 this reduces to the two-point slope. `cl_nonlinearity` in `stability.csv` shows how far CL(alpha) departs from a straight line.
 - **Where in code:** `plots_and_stability()` in `postprocess.py`.
-- **Sign check (do this once):** for a stable rocket, Cmalpha must be negative and x_CP must lie behind x_CG. If `stability.csv` shows the CP ahead of the CG, either the rocket is unstable at that Mach or the moment sign convention in `postprocess.py` needs flipping. Compare with the Barrowman value first; they should agree in sign.
+- **Sign check (do this once):** for a stable rocket, Cmalpha must be negative and x_CP must lie behind x_CG. If `07_results/tables/stability.csv` shows the CP ahead of the CG, either the rocket is unstable at that Mach or the moment sign convention in `postprocess.py` needs flipping. Compare with the Barrowman value first; they should agree in sign.
 
 ### 5. Compare with Barrowman (and OpenRocket)
 ```
-cd ../02_handcalc
-python3 validate.py --cg 0.72 --sweep 30 --openrocket-margin <your OpenRocket value>
+python3 02_handcalc/validate.py --cg 0.72 --sweep 30 --openrocket-margin <your OpenRocket value>
 ```
 - **Why:** the Barrowman method assumes small angles, subsonic flow and no body lift. Differences from CFD at high Mach are expected and are part of your discussion.
 - **Where in code:** `part_stability()` in `validate.py`; `barrowman()` in `handcalc.py`.
@@ -53,7 +50,7 @@ python3 validate.py --cg 0.72 --sweep 30 --openrocket-margin <your OpenRocket va
 Run AoA = 2 and 6 at one Mach and see whether CL(alpha) is a straight line.
 
 ## Before you leave
-- [ ] `stability.csv` and `cl_cm_vs_aoa.png` saved; margin versus Mach written in the logbook
+- [ ] `07_results/tables/stability.csv` and `07_results/figures/cl_cm_vs_aoa.png` saved; margin versus Mach written in the logbook
 - [ ] Prediction from step 1 checked and explained
 - [ ] `git add -A && git commit -m "session 4" && git push`; back up the CSV files
 

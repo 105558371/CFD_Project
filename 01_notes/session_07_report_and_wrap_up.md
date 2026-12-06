@@ -16,7 +16,7 @@
 10. Conclusions and recommendation for the aerodynamic configuration.
 
 ## Checklist
-- [ ] Every figure comes from a script and has a file name in `07_report/figures/`
+- [ ] Every figure comes from a script and has a file name in `08_report/figures/`
 - [ ] Every number in the text can be traced to a row in a results CSV
 - [ ] Every run used in the report has verdict `converged` or `partly`; list the exceptions
 - [ ] The README run instructions work from a fresh clone

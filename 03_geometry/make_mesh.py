@@ -9,7 +9,7 @@ Conventions (match rocket_euler.cfg):
 Physical groups written to the .su2 file: rocket, symmetry, farfield
 
 Usage:
-    python make_mesh.py --level coarse               # -> ../04_mesh/rocket_coarse.su2
+    python make_mesh.py --level coarse               # -> 07_results/meshes/rocket_coarse_sw30.su2
     python make_mesh.py --level medium --sweep 40    # 40 deg LE sweep fin
     python make_mesh.py --level coarse --no-mesh     # build geometry only (check groups)
     python make_mesh.py --level coarse --gui         # open Gmsh GUI afterwards
@@ -145,13 +145,13 @@ def main():
     ap.add_argument("--no-mesh", action="store_true", help="build geometry/groups only")
     ap.add_argument("--gui", action="store_true")
     ap.add_argument("--step", action="store_true",
-                    help="also write the rocket half-solid as a STEP CAD file (03_geometry/rocket_half_sw<N>.step)")
+                    help="also write the rocket half-solid as a STEP CAD file (07_results/meshes/rocket_half_sw<N>.step)")
     ap.add_argument("--msh", action="store_true",
                     help="also write a .msh copy (Gmsh cannot open .su2 files; it can open .msh)")
     args = ap.parse_args()
 
     cfg = LEVELS[args.level]
-    out = Path(args.out) if args.out else Path(__file__).resolve().parent.parent / "04_mesh" / \
+    out = Path(args.out) if args.out else Path(__file__).resolve().parent.parent / "07_results" / "meshes" / \
         f"rocket_{args.level}_sw{args.sweep:g}.su2"
     out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -166,7 +166,8 @@ def main():
     fused, _ = occ.fuse([(3, body)], [(3, f) for f in fins])
     occ.synchronize()
     if args.step:   # only the fused body and fins exist in the model at this point
-        step_path = Path(__file__).resolve().parent / f"rocket_half_sw{args.sweep:g}.step"
+        step_path = Path(__file__).resolve().parent.parent / "07_results" / "meshes" / f"rocket_half_sw{args.sweep:g}.step"
+        step_path.parent.mkdir(parents=True, exist_ok=True)
         gmsh.write(str(step_path))
         print(f"wrote {step_path}")
     far = build_farfield(occ)
