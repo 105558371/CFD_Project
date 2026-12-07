@@ -1,0 +1,96 @@
+M0.3_a0_medium                     iters= 3000  verdict=partly    res_drop=1.95  CD=0.02681 (spread 2.0e-04)  CL=+0.08966  CMy=-0.40552
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a0_medium/history.png
+M0.3_a0_medium_sw20                iters= 3000  verdict=partly    res_drop=2.57  CD=0.01481 (spread 8.1e-05)  CL=-0.02184  CMy=+0.05164
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a0_medium_sw20/history.png
+M0.3_a0_medium_sw40                iters= 3000  verdict=partly    res_drop=2.02  CD=0.04454 (spread 2.1e-04)  CL=-0.08144  CMy=+0.26364
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a0_medium_sw40/history.png
+M0.3_a2_medium                     iters= 3000  verdict=no        res_drop=1.98  CD=0.04003 (spread 4.2e-04)  CL=+0.43641  CMy=-1.13441
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a2_medium/history.png
+M0.3_a2_medium_sw20                iters= 3000  verdict=partly    res_drop=2.33  CD=0.02496 (spread 1.2e-04)  CL=+0.32865  CMy=-0.66916
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a2_medium_sw20/history.png
+M0.3_a2_medium_sw40                iters= 3000  verdict=partly    res_drop=2.02  CD=0.05269 (spread 1.9e-04)  CL=+0.27337  CMy=-0.54442
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a2_medium_sw40/history.png
+M0.3_a4_medium                     iters= 3000  verdict=partly    res_drop=1.88  CD=0.07671 (spread 5.8e-04)  CL=+0.78487  CMy=-1.82402
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a4_medium/history.png
+M0.3_a4_medium_sw20                iters= 3000  verdict=partly    res_drop=2.33  CD=0.05962 (spread 2.0e-04)  CL=+0.68476  CMy=-1.37343
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a4_medium_sw20/history.png
+M0.3_a4_medium_sw40                iters= 3000  verdict=partly    res_drop=2.08  CD=0.08451 (spread 3.0e-04)  CL=+0.63403  CMy=-1.32845
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a4_medium_sw40/history.png
+M0.3_a6_medium                     iters= 3000  verdict=partly    res_drop=1.93  CD=0.13774 (spread 4.2e-04)  CL=+1.13835  CMy=-2.49695
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a6_medium/history.png
+M0.3_a6_medium_sw20                iters= 3000  verdict=partly    res_drop=2.34  CD=0.11897 (spread 1.2e-04)  CL=+1.04756  CMy=-2.05608
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a6_medium_sw20/history.png
+M0.3_a6_medium_sw40                iters= 3000  verdict=partly    res_drop=2.11  CD=0.14093 (spread 2.3e-04)  CL=+0.99569  CMy=-2.07441
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.3_a6_medium_sw40/history.png
+M0.8_a0_medium                     iters= 3000  verdict=partly    res_drop=1.87  CD=0.09774 (spread 1.4e-04)  CL=+0.04085  CMy=-0.20133
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a0_medium/history.png
+M0.8_a0_medium_sw20                iters= 3000  verdict=partly    res_drop=1.58  CD=0.08993 (spread 8.2e-05)  CL=-0.02058  CMy=+0.06188
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a0_medium_sw20/history.png
+M0.8_a0_medium_sw40                iters= 3000  verdict=partly    res_drop=1.89  CD=0.10060 (spread 2.1e-04)  CL=-0.06040  CMy=+0.21644
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a0_medium_sw40/history.png
+M0.8_a2_medium                     iters= 3000  verdict=partly    res_drop=1.88  CD=0.11041 (spread 1.3e-04)  CL=+0.45336  CMy=-1.15837
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a2_medium/history.png
+M0.8_a2_medium_sw20                iters= 3000  verdict=partly    res_drop=1.58  CD=0.10121 (spread 8.0e-05)  CL=+0.39624  CMy=-0.88052
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a2_medium_sw20/history.png
+M0.8_a2_medium_sw40                iters= 3000  verdict=partly    res_drop=1.97  CD=0.11069 (spread 2.1e-04)  CL=+0.35405  CMy=-0.80170
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a2_medium_sw40/history.png
+M0.8_a4_medium                     iters= 3000  verdict=partly    res_drop=1.84  CD=0.15070 (spread 2.0e-04)  CL=+0.87052  CMy=-2.10685
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a4_medium/history.png
+M0.8_a4_medium_sw20                iters= 3000  verdict=partly    res_drop=1.61  CD=0.14091 (spread 9.5e-05)  CL=+0.81621  CMy=-1.80936
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a4_medium_sw20/history.png
+M0.8_a4_medium_sw40                iters= 3000  verdict=partly    res_drop=1.84  CD=0.14710 (spread 2.1e-04)  CL=+0.77082  CMy=-1.79745
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a4_medium_sw40/history.png
+M0.8_a6_medium                     iters= 3000  verdict=partly    res_drop=1.92  CD=0.21970 (spread 8.1e-05)  CL=+1.29110  CMy=-3.03466
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a6_medium/history.png
+M0.8_a6_medium_sw20                iters= 3000  verdict=partly    res_drop=1.68  CD=0.21078 (spread 1.1e-04)  CL=+1.24342  CMy=-2.72338
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a6_medium_sw20/history.png
+M0.8_a6_medium_sw40                iters= 3000  verdict=partly    res_drop=1.81  CD=0.21236 (spread 2.0e-04)  CL=+1.19163  CMy=-2.77371
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M0.8_a6_medium_sw40/history.png
+M1.05_a0_medium                    iters= 3000  verdict=partly    res_drop=1.95  CD=0.33779 (spread 5.6e-05)  CL=+0.02554  CMy=-0.15162
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a0_medium/history.png
+M1.05_a0_medium_sw20               iters= 3000  verdict=partly    res_drop=2.02  CD=0.35374 (spread 2.6e-04)  CL=-0.01135  CMy=+0.00413
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a0_medium_sw20/history.png
+M1.05_a0_medium_sw40               iters= 3000  verdict=partly    res_drop=-0.55  CD=0.31773 (spread 2.8e-03)  CL=-0.03446  CMy=+0.10786
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a0_medium_sw40/history.png
+M1.05_a2_medium                    iters= 3000  verdict=partly    res_drop=1.97  CD=0.35856 (spread 7.8e-05)  CL=+0.55982  CMy=-1.65789
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a2_medium/history.png
+M1.05_a2_medium_sw20               iters= 3000  verdict=no        res_drop=-0.38  CD=0.37183 (spread 4.9e-03)  CL=+0.52127  CMy=-1.46246
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a2_medium_sw20/history.png
+M1.05_a2_medium_sw40               iters= 3000  verdict=partly    res_drop=-0.67  CD=0.33561 (spread 2.8e-03)  CL=+0.49513  CMy=-1.44529
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a2_medium_sw40/history.png
+M1.05_a4_medium                    iters= 3000  verdict=partly    res_drop=1.97  CD=0.41741 (spread 4.3e-05)  CL=+1.07412  CMy=-3.06353
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a4_medium/history.png
+M1.05_a4_medium_sw20               iters= 3000  verdict=partly    res_drop=1.71  CD=0.43131 (spread 2.2e-04)  CL=+1.02899  CMy=-2.81350
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a4_medium_sw20/history.png
+M1.05_a4_medium_sw40               iters= 3000  verdict=partly    res_drop=-0.77  CD=0.39121 (spread 2.6e-03)  CL=+1.00394  CMy=-2.88225
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a4_medium_sw40/history.png
+M1.05_a6_medium                    iters= 3000  verdict=partly    res_drop=1.95  CD=0.51226 (spread 3.2e-05)  CL=+1.57564  CMy=-4.39277
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a6_medium/history.png
+M1.05_a6_medium_sw20               iters= 3000  verdict=partly    res_drop=1.67  CD=0.52623 (spread 2.1e-04)  CL=+1.52637  CMy=-4.09673
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a6_medium_sw20/history.png
+M1.05_a6_medium_sw40               iters= 3000  verdict=partly    res_drop=1.43  CD=0.48292 (spread 2.8e-03)  CL=+1.49284  CMy=-4.20304
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M1.05_a6_medium_sw40/history.png
+M2_a0_medium                       iters= 3000  verdict=partly    res_drop=1.81  CD=0.12791 (spread 2.9e-05)  CL=+0.00412  CMy=-0.04024
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a0_medium/history.png
+M2_a0_medium_sw20                  iters= 3000  verdict=partly    res_drop=2.51  CD=0.15869 (spread 7.1e-06)  CL=-0.01960  CMy=+0.06156
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a0_medium_sw20/history.png
+M2_a0_medium_sw40                  iters= 3000  verdict=partly    res_drop=1.81  CD=0.13262 (spread 1.2e-04)  CL=-0.00676  CMy=-0.00072
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a0_medium_sw40/history.png
+M2_a2_medium                       iters= 3000  verdict=no        res_drop=1.71  CD=0.14073 (spread 4.1e-03)  CL=+0.33103  CMy=-0.58275
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a2_medium/history.png
+M2_a2_medium_sw20                  iters= 3000  verdict=no        res_drop=-0.54  CD=0.16883 (spread 6.2e-03)  CL=+0.32022  CMy=-0.51749
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a2_medium_sw20/history.png
+M2_a2_medium_sw40                  iters= 3000  verdict=partly    res_drop=1.81  CD=0.14447 (spread 2.0e-04)  CL=+0.30717  CMy=-0.51554
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a2_medium_sw40/history.png
+M2_a4_medium                       iters= 3000  verdict=partly    res_drop=1.76  CD=0.17749 (spread 1.2e-04)  CL=+0.66353  CMy=-1.10934
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a4_medium/history.png
+M2_a4_medium_sw20                  iters= 3000  verdict=no        res_drop=0.93  CD=0.20545 (spread 6.0e-03)  CL=+0.66427  CMy=-1.07539
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a4_medium_sw20/history.png
+M2_a4_medium_sw40                  iters= 3000  verdict=partly    res_drop=1.80  CD=0.18007 (spread 1.8e-04)  CL=+0.62651  CMy=-1.01273
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a4_medium_sw40/history.png
+M2_a6_medium                       iters= 3000  verdict=partly    res_drop=1.90  CD=0.23961 (spread 1.1e-04)  CL=+1.00579  CMy=-1.59654
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a6_medium/history.png
+M2_a6_medium_sw20                  iters= 3000  verdict=no        res_drop=1.16  CD=0.26927 (spread 5.4e-03)  CL=+1.01836  CMy=-1.59262
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a6_medium_sw20/history.png
+M2_a6_medium_sw40                  iters= 3000  verdict=partly    res_drop=1.72  CD=0.23921 (spread 1.8e-04)  CL=+0.95532  CMy=-1.46818
+   wrote /Users/seseiu24007/rocket-cfd/07_results/figures/M2_a6_medium_sw40/history.png
